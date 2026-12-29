@@ -2628,9 +2628,9 @@ fn stremio_pill(out: &mut Scene, state: &State, assets: &Assets, x: f32) {
     out.control(target, rect, false);
 }
 
-/// The catalogue page itself. Placeholder until the rows land.
+/// The catalogue page. For now it lists what the installed addons return, so the
+/// data path can be checked on the TV before the cards and the banner are drawn.
 fn stremio(out: &mut Scene, state: &State, assets: &Assets) {
-    let _ = assets;
     out.text(
         "Stremio",
         Rect::new(84., 96., 900., 72.),
@@ -2638,16 +2638,47 @@ fn stremio(out: &mut Scene, state: &State, assets: &Assets) {
         WHITE,
         false,
     );
+    let subtitle = if let Some(error) = &state.catalog.error {
+        error.clone()
+    } else if state.catalog.rows.is_empty() {
+        "Lecture des catalogues...".to_owned()
+    } else {
+        let cards: usize = state.catalog.rows.iter().map(|row| row.cards.len()).sum();
+        format!("{} rangees, {cards} titres", state.catalog.rows.len())
+    };
     out.text(
-        "Catalogue a venir",
-        Rect::new(84., 184., 900., 40.),
+        &subtitle,
+        Rect::new(84., 184., 1700., 40.),
         text(28., 450, -0.01),
         c(0xeeeeee, 0.6),
         false,
     );
+    for (index, row) in state.catalog.rows.iter().take(14).enumerate() {
+        let y = 268. + index as f32 * 56.;
+        out.text(
+            &format!("{} · {}", row.title, row.addon),
+            Rect::new(84., y, 760., 32.),
+            text(24., 550, -0.02),
+            WHITE,
+            false,
+        );
+        let names: Vec<&str> = row
+            .cards
+            .iter()
+            .take(4)
+            .map(|card| card.name.as_str())
+            .collect();
+        let (line, style) = assets.fit_line(&names.join(" · "), text(22., 400, -0.01), 880., 14.);
+        out.text(
+            line,
+            Rect::new(880., y + 2., 880., 30.),
+            style,
+            c(0xeeeeee, 0.55),
+            false,
+        );
+    }
     // One focusable control, so arrows and the pointer have somewhere to land.
-    let rect = Rect::new(84., 268., 260., 56.);
-    out.pill(rect, state.focus == Target::Stremio, false);
+    let rect = Rect::new(84., 96., 260., 72.);
     out.control(Target::Stremio, rect, false);
 }
 

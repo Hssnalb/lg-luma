@@ -251,6 +251,7 @@ pub struct State {
     pub extra_weather: Vec<weather::Weather>,
     pub markets: crate::markets::Markets,
     pub resume: crate::resume::Resume,
+    pub catalog: crate::catalog::Catalog,
     pub page: Page,
     pub focus: Target,
     pub inventory: Inventory,
@@ -356,6 +357,7 @@ impl State {
             weather: weather::Weather::default(),
             markets: crate::markets::Markets::default(),
             resume: crate::resume::Resume::default(),
+            catalog: crate::catalog::Catalog::default(),
             active_weather: HomeWidget::Weather,
             widget_position_cell: 0,
             extra_weather: (0..HOME_GRID_CELLS)

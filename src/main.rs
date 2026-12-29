@@ -5,6 +5,7 @@ mod app_artwork;
 #[path = "app-subscription.rs"]
 mod app_subscription;
 mod branding;
+mod catalog;
 mod companion;
 mod damage;
 mod diagnostics;
@@ -769,6 +770,11 @@ fn run() -> Result<(), String> {
         (options.script.is_empty() && options.frames.is_none())
             || std::env::var_os("LUMA_RESUME_FIXTURE").is_some(),
     );
+    state.catalog.rows = catalog::load_cache(&preferences_path);
+    let catalog_service = catalog::Service::new(
+        &preferences_path,
+        options.script.is_empty() && options.frames.is_none(),
+    );
     let update_service = update::Service::new(public_update_checks);
     effects(
         vec![Effect::Refresh],
@@ -1325,6 +1331,11 @@ fn run() -> Result<(), String> {
             visible && state.page == state::Page::Home,
             OffsetDateTime::now_utc().unix_timestamp(),
         );
+        state.dirty |= state.catalog.tick(
+            &catalog_service,
+            visible && state.page == state::Page::Stremio,
+            OffsetDateTime::now_utc().unix_timestamp(),
+        );
         if std::mem::take(&mut state.update_check_requested) {
             if let Some(version) = &options.test_update_version {
                 state.update_response(Ok(
@@ -1851,6 +1862,11 @@ fn run() -> Result<(), String> {
         state.dirty |= state.resume.tick(
             &resume_service,
             visible && state.page == state::Page::Home,
+            OffsetDateTime::now_utc().unix_timestamp(),
+        );
+        state.dirty |= state.catalog.tick(
+            &catalog_service,
+            visible && state.page == state::Page::Stremio,
             OffsetDateTime::now_utc().unix_timestamp(),
         );
         // SDL-webOS disables text input when its own panel is dismissed, even

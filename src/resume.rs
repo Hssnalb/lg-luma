@@ -193,12 +193,13 @@ fn get_json(agent: &ureq::Agent, url: &str) -> Option<Value> {
     serde_json::from_slice(&read(&mut response, 2 << 20).ok()?).ok()
 }
 
-fn load(
+/// The session key from `stremio.json`, logging in once if it only holds credentials.
+/// Shared with the catalogue, which reads the same file and the same account.
+pub fn session(
     agent: &ureq::Agent,
     config: &Path,
-    cache: &Path,
     auth_key: &mut Option<String>,
-) -> Result<Vec<Item>, String> {
+) -> Result<String, String> {
     if auth_key.is_none() {
         let settings: Value = serde_json::from_slice(&fs::read(config).map_err(|e| e.to_string())?)
             .map_err(|e| format!("stremio.json: {e}"))?;
@@ -220,9 +221,33 @@ fn load(
             }
         };
     }
-    let key = auth_key
+    auth_key
         .clone()
-        .ok_or("stremio.json needs authKey or email/password")?;
+        .ok_or_else(|| "stremio.json needs authKey or email/password".to_owned())
+}
+
+/// POSTs to the Stremio API; shared with the catalogue.
+pub fn call(agent: &ureq::Agent, method: &str, body: Value) -> Result<Value, String> {
+    api(agent, method, body)
+}
+
+/// A GET that parses JSON and gives up quietly; shared with the catalogue.
+pub fn fetch_json(agent: &ureq::Agent, url: &str) -> Option<Value> {
+    get_json(agent, url)
+}
+
+/// An owner-only atomic write; shared with the catalogue's cache.
+pub fn save_private(path: &Path, contents: &str) {
+    write_private(path, contents);
+}
+
+fn load(
+    agent: &ureq::Agent,
+    config: &Path,
+    cache: &Path,
+    auth_key: &mut Option<String>,
+) -> Result<Vec<Item>, String> {
+    let key = session(agent, config, auth_key)?;
     let library = api(
         agent,
         "datastoreGet",
