@@ -563,6 +563,7 @@ pub fn scene(state: &State, assets: &Assets, now: OffsetDateTime) -> Scene {
         Page::Home => home(&mut out, state, assets, now),
         Page::Apps => library(&mut out, state, assets, now),
         Page::Settings => settings(&mut out, state, assets),
+        Page::Stremio => stremio(&mut out, state, assets),
     }
     if let Some(error) = &state.error
         && !state.inventory.apps.is_empty()
@@ -776,6 +777,7 @@ fn header(out: &mut Scene, state: &State, assets: &Assets, now: OffsetDateTime) 
         out.control(target, rect, false);
         x += width + 10.;
     }
+    stremio_pill(out, state, assets, x);
     let (target, rect, label) = (
         Target::SettingsMenu,
         Rect::new(1836. - clock_width, 48., clock_width, 64.),
@@ -2598,6 +2600,55 @@ fn location_settings(out: &mut Scene, state: &State, assets: &Assets) {
         }
         y += height + 12.;
     }
+}
+
+/// The Stremio catalogue pill, drawn in the top row just after the inputs.
+fn stremio_pill(out: &mut Scene, state: &State, assets: &Assets, x: f32) {
+    let target = Target::Stremio;
+    let style = text(20.8, 550, -0.02);
+    let label_width = assets.width("Stremio", style);
+    let rect = Rect::new(x, 56., label_width + 48., 48.);
+    let focused = state.focus == target;
+    out.pill(rect, focused, false);
+    let foreground = if focused { c(0x242424, 1.) } else { WHITE };
+    let (label, style) = assets.fit_line("Stremio", style, label_width, 14.);
+    let label_height = style.size * style.line_height;
+    out.text(
+        label,
+        Rect::new(
+            rect.x + 24.,
+            rect.y + (rect.h - label_height) / 2.,
+            label_width,
+            label_height,
+        ),
+        style,
+        foreground,
+        false,
+    );
+    out.control(target, rect, false);
+}
+
+/// The catalogue page itself. Placeholder until the rows land.
+fn stremio(out: &mut Scene, state: &State, assets: &Assets) {
+    let _ = assets;
+    out.text(
+        "Stremio",
+        Rect::new(84., 96., 900., 72.),
+        text(56., 650, -0.02),
+        WHITE,
+        false,
+    );
+    out.text(
+        "Catalogue a venir",
+        Rect::new(84., 184., 900., 40.),
+        text(28., 450, -0.01),
+        c(0xeeeeee, 0.6),
+        false,
+    );
+    // One focusable control, so arrows and the pointer have somewhere to land.
+    let rect = Rect::new(84., 268., 260., 56.);
+    out.pill(rect, state.focus == Target::Stremio, false);
+    out.control(Target::Stremio, rect, false);
 }
 
 fn settings(out: &mut Scene, state: &State, assets: &Assets) {

@@ -52,6 +52,8 @@ pub enum Page {
     Home,
     Apps,
     Settings,
+    /// Stremio catalogue, opened from the pill next to the inputs on Home.
+    Stremio,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -72,6 +74,8 @@ pub enum Target {
     DockApp(String),
     /// A Continue watching card on Home.
     Resume(usize),
+    /// The Stremio pill on Home, and the catalogue page it opens.
+    Stremio,
     Input(String),
     Filter(usize),
     Search,
@@ -555,6 +559,8 @@ impl State {
             Page::Home => 0,
             Page::Apps => 1,
             Page::Settings => 2,
+            // No nav entry of its own: the catalogue is reached from Home.
+            Page::Stremio => 0,
         }
     }
 
@@ -1005,6 +1011,7 @@ impl State {
                 })
                 .unwrap_or(Target::SettingsMenu),
             Page::Settings => Target::Sidebar(0),
+            Page::Stremio => Target::Stremio,
         }
     }
 
@@ -2558,6 +2565,13 @@ impl State {
         }
         match self.focus.clone() {
             Target::Nav(index) => self.open(if index == 2 { 0 } else { index }),
+            Target::Stremio if self.page != Page::Stremio => {
+                self.page = Page::Stremio;
+                self.focus = Target::Stremio;
+                self.scroll = 0.;
+                self.overlay = None;
+                self.subpage = None;
+            }
             Target::InputsMenu => {
                 self.overlay = Some(Overlay::Inputs);
                 self.focus = self
