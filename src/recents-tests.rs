@@ -410,7 +410,7 @@ fn short_back_from_other_pages_returns_home_without_opening_recents() {
 }
 
 #[test]
-fn home_header_has_only_inputs_and_clock_settings() {
+fn home_header_has_only_inputs_stremio_and_clock_settings() {
     let state = ready();
     let header: Vec<_> = controls(&state)
         .into_iter()
@@ -424,12 +424,19 @@ fn home_header_has_only_inputs_and_clock_settings() {
             .iter()
             .filter(|input| state.preferences.input_visible(input))
             .count()
-            + 1
+            // The Stremio catalogue pill, then the clock that opens settings.
+            + 2
     );
-    assert!(
+    assert!(header.iter().all(|control| matches!(
+        control.target,
+        Target::Input(_) | Target::Stremio | Target::SettingsMenu
+    )));
+    assert_eq!(
         header
             .iter()
-            .all(|control| matches!(control.target, Target::Input(_) | Target::SettingsMenu))
+            .filter(|control| control.target == Target::Stremio)
+            .count(),
+        1
     );
 }
 
