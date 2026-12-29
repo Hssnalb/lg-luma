@@ -918,6 +918,8 @@ fn corners_and_weather_setup_are_remote_accessible() {
     state.direction(Direction::Up, &controls(&state));
     state.direction(Direction::Right, &controls(&state));
     state.direction(Direction::Right, &controls(&state));
+    // One more step now that the catalogue pill precedes the clock.
+    state.direction(Direction::Right, &controls(&state));
     assert_eq!(state.focus, Target::SettingsMenu);
     state.activate();
     assert!(matches!(state.overlay, Some(Overlay::Settings)));

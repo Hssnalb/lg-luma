@@ -609,7 +609,12 @@ fn settings_header_moves_between_controls_without_switching_pages() {
     state.focus = Target::Input(last.clone());
     state.direction(Direction::Right, &controls(&state));
     assert_eq!(state.page, Page::Settings);
+    // The catalogue pill sits between the last input and the clock.
+    assert_eq!(state.focus, Target::Stremio);
+    state.direction(Direction::Right, &controls(&state));
+    assert_eq!(state.page, Page::Settings);
     assert_eq!(state.focus, Target::SettingsMenu);
+    state.direction(Direction::Left, &controls(&state));
     state.direction(Direction::Left, &controls(&state));
     assert_eq!(state.page, Page::Settings);
     assert_eq!(state.focus, Target::Input(last));

@@ -1389,6 +1389,10 @@ impl State {
         if self.recents_open() {
             return self.recent_direction(direction);
         }
+        // The catalogue has a single control for now, so arrows stay put there.
+        if self.page == Page::Stremio {
+            return vec![];
+        }
         if self.overlay.is_none()
             && self.page == Page::Settings
             && self.section == WIDGETS_SECTION
@@ -1552,7 +1556,7 @@ impl State {
             }
             if matches!(
                 self.focus,
-                Target::Input(_) | Target::InputsMenu | Target::SettingsMenu
+                Target::Input(_) | Target::InputsMenu | Target::SettingsMenu | Target::Stremio
             ) {
                 let mut targets: Vec<_> = self
                     .inventory
@@ -1561,6 +1565,8 @@ impl State {
                     .filter(|input| self.preferences.input_visible(input))
                     .map(|input| Target::Input(input.id.clone()))
                     .collect();
+                // The catalogue pill sits between the inputs and the clock.
+                targets.push(Target::Stremio);
                 targets.push(Target::SettingsMenu);
                 let index = targets
                     .iter()
