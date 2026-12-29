@@ -2656,7 +2656,7 @@ fn stremio(out: &mut Scene, state: &State, assets: &Assets) {
     for (index, row) in state.catalog.rows.iter().take(14).enumerate() {
         let y = 268. + index as f32 * 56.;
         out.text(
-            &format!("{} · {}", row.title, row.addon),
+            format!("{} · {}", row.title, row.addon),
             Rect::new(84., y, 760., 32.),
             text(24., 550, -0.02),
             WHITE,

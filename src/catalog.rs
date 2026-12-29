@@ -74,10 +74,6 @@ impl Catalog {
         }
         changed
     }
-
-    pub fn loading(&self) -> bool {
-        self.pending && self.rows.is_empty()
-    }
 }
 
 pub struct Service {
